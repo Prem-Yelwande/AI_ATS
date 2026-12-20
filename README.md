@@ -44,6 +44,7 @@ uv run python main.py
 ```
 
 Tip: Never commit your .env file. Add it to .gitignore if not already present.
+Tip: Load environment variables without exporting them by running `uv run --env-file .env python main.py`.
 
 Core modules:
 - `agents.py` — agent definitions and orchestration
@@ -55,4 +56,4 @@ Core modules:
 See individual files for detailed implementation notes.
 
 ---
-*Last updated: 2026-12-02*
+*Last updated: 2026-12-20*

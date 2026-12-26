@@ -5,14 +5,15 @@ from db_models import User, Resume
 
 DATABASE_URL = "sqlite:///miko.db"
 
+# echo=True is useful during development to see SQL statements; set to False in production.
 engine = create_engine(DATABASE_URL, echo=True)
 
 def create_db_and_tables() -> None:
-    """Create all tables defined in SQLModel metadata."""
+    """Create all tables defined in SQLModel metadata. Safe to call multiple times."""
     SQLModel.metadata.create_all(engine)
 
 def get_session() -> Session:
-    """Return a new database session."""
+    """Return a new database session. Remember to close or use as a context manager."""
     return Session(engine)
 
 def get_next_resume_version(session: Session, user_id: int) -> int:
@@ -34,7 +35,10 @@ def save_resume(
     source: str,
     job_id: int | None = None,
 ) -> Resume:
-    """Persist a new resume version for the given user."""
+    """Persist a new resume version for the given user.
+
+    Rolls back the transaction and raises a clear RuntimeError on failure.
+    """
     version = get_next_resume_version(session, user_id)
 
     resume = Resume(
@@ -50,7 +54,9 @@ def save_resume(
         session.commit()
     except Exception as exc:
         session.rollback()
-        raise RuntimeError(f"Failed to save resume for user {user_id}: {exc}") from exc
+        raise RuntimeError(
+            f"Failed to save resume (version {version}) for user {user_id}: {exc}"
+        ) from exc
     session.refresh(resume)
 
     return resume

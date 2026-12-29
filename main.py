@@ -8,6 +8,7 @@ app = FastAPI(title="Miko API", description="AI-powered Application Tracking Sys
 # Supported resume formats for ATS processing.
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".doc"}
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB limit to prevent large file abuse
+API_VERSION = "0.1.0"
 
 
 def _human_size(num_bytes: int) -> str:
@@ -25,6 +26,7 @@ def home() -> Dict[str, str]:
     return {
         "message": "Miko API is running",
         "status": "ok",
+        "version": API_VERSION,
         "docs": "/docs",
         "upload_endpoint": "/resume/upload",
     }
@@ -37,6 +39,7 @@ async def upload_resume(file: UploadFile = File(...)) -> Dict[str, Any]:
     Allowed formats: .pdf, .docx, .doc. Maximum size: 5 MB.
     The file is stored with a temp_ prefix for later processing.
     Note: content-type is not strictly enforced here; extension + size checks provide the primary validation.
+    Files are written to the current working directory; ensure the process has write permissions.
     """
     # Keep only the basename so a client cannot write outside the working directory.
     safe_name = Path(file.filename or "resume").name
@@ -72,6 +75,7 @@ async def upload_resume(file: UploadFile = File(...)) -> Dict[str, Any]:
 
     # Temporary file is saved with a temp_ prefix; clean up after processing in production.
     # In production, prefer a proper temp directory (e.g. tempfile.NamedTemporaryFile) and background cleanup.
+    # Note: ensure the working directory is writable and consider using tempfile for better isolation.
     resume_path = f"temp_{safe_name}"
     with open(resume_path, "wb") as output:
         output.write(payload)
@@ -82,4 +86,5 @@ async def upload_resume(file: UploadFile = File(...)) -> Dict[str, Any]:
         "size_bytes": len(payload),
         "size_human": _human_size(len(payload)),
         "message": "Resume received and saved",
+        "version": API_VERSION,
     }

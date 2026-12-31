@@ -29,6 +29,7 @@ def home() -> Dict[str, str]:
         "version": API_VERSION,
         "docs": "/docs",
         "upload_endpoint": "/resume/upload",
+        "max_upload": _human_size(MAX_UPLOAD_BYTES),
     }
 
 
@@ -67,7 +68,7 @@ async def upload_resume(file: UploadFile = File(...)) -> Dict[str, Any]:
         raise HTTPException(
             status_code=413,
             detail=(
-                f"Resume exceeds the 5 MB size limit "
+                f"Resume exceeds the {_human_size(MAX_UPLOAD_BYTES)} size limit "
                 f"(received {_human_size(len(payload))}). "
                 "Please compress or use a smaller file."
             ),

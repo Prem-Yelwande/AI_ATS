@@ -52,9 +52,9 @@ async def upload_resume(file: UploadFile = File(...)) -> Dict[str, Any]:
         raise HTTPException(
             status_code=400,
             detail=(
-                f"Unsupported file type '{suffix}'. "
-                f"Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}. "
-                "Please upload a PDF or Word document."
+                f"Unsupported file type '{suffix or 'none'}'. "
+                f"Allowed extensions: {', '.join(sorted(ALLOWED_EXTENSIONS))}. "
+                "Please upload a PDF (.pdf) or Word document (.docx/.doc)."
             ),
         )
 
